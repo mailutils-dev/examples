@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+.venv/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/

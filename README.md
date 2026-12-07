@@ -1,0 +1,86 @@
+# mailutils.dev test framework examples
+
+End-to-end tests of an email sign-up with
+[mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=examples):
+the test makes a fresh address, signs up with it, waits for the email, reads the
+one-time code and finishes the sign-up.
+
+| Folder | Framework | Language |
+| --- | --- | --- |
+| [playwright](playwright) | Playwright | TypeScript |
+| [cypress](cypress) | Cypress 16 | JavaScript |
+| [selenium-python](selenium-python) | Selenium with pytest | Python |
+| [demo-app](demo-app) | A tiny app with a sign-up form, for the tests to run against | Node.js |
+
+Each test does the same four steps, with plain HTTP and no SDK:
+
+1. `GET /v1/project` for your project's email domain, then make an address
+   like `signup+3f9a2c1e@<project>.mailutils.dev`.
+2. Fill in the sign-up form with that address.
+3. `GET /v1/messages/wait?to=<address>`: it waits for the email (up to 30 s
+   here) and returns it with `otp`, `primary_link` and the body.
+4. Type `otp` into the form and check the sign-up worked.
+
+## Run them
+
+You need Node.js 20 or later, and Python 3.10 or later for Selenium.
+
+1. Create a **Full access** API key under Account > API keys on
+   [mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=examples).
+   The demo app sends with it and the tests read with it. A Read-only key can't
+   send, and a Test-environment key can't read.
+
+   ```sh
+   export MAILUTILS_API_KEY=<your key>
+   ```
+
+2. Start the demo app. It sends its email through the mailutils.dev SMTP
+   sandbox (`smtp.mailutils.dev:2525`, with your API key as the password).
+
+   ```sh
+   cd demo-app && npm install && npm start    # http://localhost:3000
+   ```
+
+3. In another terminal, with `MAILUTILS_API_KEY` set, run one of the tests:
+
+   ```sh
+   # Playwright
+   cd playwright && npm install && npx playwright install chromium && npx playwright test
+
+   # Cypress
+   cd cypress && npm install && npx cypress run
+
+   # Selenium (Chrome must be installed; Selenium finds the driver itself)
+   cd selenium-python && python -m venv .venv && . .venv/bin/activate \
+     && pip install -r requirements.txt && pytest
+   ```
+
+## Use them with your own app
+
+- Set `APP_URL` to your app (default `http://localhost:3000`).
+- Change the selectors (`#email`, `#send-code`, `#code`, `#verify`, `#result`)
+  to match your forms.
+- Point your app's outgoing mail at the SMTP sandbox in test and staging. Or
+  send to your project's domain normally: any address at
+  `<project>.mailutils.dev` lands in your project.
+- For a magic link instead of a code, open `email.primary_link` in the browser
+  instead of typing `email.otp`.
+
+Each test makes a new `+tag`. The free plan allows 5 tags a month, so for
+regular runs, reuse a few fixed tags with a `since` filter, or use Pro or higher.
+
+| Variable | Default |
+| --- | --- |
+| `MAILUTILS_API_KEY` | required |
+| `MAILUTILS_API_URL` | `https://api.mailutils.dev` |
+| `APP_URL` | `http://localhost:3000` |
+| `SMTP_HOST`, `SMTP_PORT` | `smtp.mailutils.dev`, `2525` (demo app only) |
+
+Full API documentation: https://mailutils.dev/docs?utm_source=github&utm_medium=referral&utm_campaign=examples
+
+For AI agents (Claude Code and others), see the mailutils agent skill at
+[github.com/mailutils-dev/skills](https://github.com/mailutils-dev/skills).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
