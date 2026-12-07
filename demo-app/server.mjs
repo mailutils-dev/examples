@@ -17,7 +17,10 @@ if (!apiKey) {
 const mail = nodemailer.createTransport({
   host: process.env.SMTP_HOST ?? 'smtp.mailutils.dev',
   port: Number(process.env.SMTP_PORT ?? 2525),
-  auth: { user: process.env.SMTP_USER ?? 'demo', pass: apiKey },
+  // Never send the API key without TLS. SMTP_INSECURE=true is only for a local
+  // mailutils server without a certificate.
+  requireTLS: process.env.SMTP_INSECURE !== 'true',
+  auth: { user: 'mailutils', pass: apiKey }, // the username is ignored
 })
 
 const codes = new Map() // email -> code
@@ -76,4 +79,4 @@ createServer(async (req, res) => {
     console.error(err)
     send(500, '<h1>Something went wrong</h1>')
   }
-}).listen(port, () => console.log(`Demo app on http://localhost:${port}`))
+}).listen(port, process.env.HOST ?? '127.0.0.1', () => console.log(`Demo app on http://localhost:${port}`))

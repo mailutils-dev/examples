@@ -2,8 +2,8 @@
 
 End-to-end tests of an email sign-up with
 [mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=examples):
-the test makes a fresh address, signs up with it, waits for the email, reads the
-one-time code and finishes the sign-up.
+the test signs up with a test address, waits for the email, reads the one-time
+code and finishes the sign-up.
 
 | Folder | Framework | Language |
 | --- | --- | --- |
@@ -14,16 +14,16 @@ one-time code and finishes the sign-up.
 
 Each test does the same four steps, with plain HTTP and no SDK:
 
-1. `GET /v1/project` for your project's email domain, then make an address
-   like `signup+3f9a2c1e@<project>.mailutils.dev`.
+1. `GET /v1/project` for your project's email domain, then use the address
+   `signup+e2e@<project>.mailutils.dev`, and note the time as `since`.
 2. Fill in the sign-up form with that address.
-3. `GET /v1/messages/wait?to=<address>`: it waits for the email (up to 30 s
-   here) and returns it with `otp`, `primary_link` and the body.
+3. `GET /v1/messages/wait?to=<address>&since=<time>`: it waits for this run's
+   email (up to 30 s here) and returns it with `otp`, `primary_link` and the body.
 4. Type `otp` into the form and check the sign-up worked.
 
 ## Run them
 
-You need Node.js 20 or later, and Python 3.10 or later for Selenium.
+You need Node.js 22 or later, and Python 3.10 or later for Selenium.
 
 1. Create a **Full access** API key under Account > API keys on
    [mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=examples).
@@ -31,11 +31,13 @@ You need Node.js 20 or later, and Python 3.10 or later for Selenium.
    send, and a Test-environment key can't read.
 
    ```sh
+   git clone https://github.com/mailutils-dev/examples.git && cd examples
    export MAILUTILS_API_KEY=<your key>
    ```
 
 2. Start the demo app. It sends its email through the mailutils.dev SMTP
-   sandbox (`smtp.mailutils.dev:2525`, with your API key as the password).
+   sandbox (`smtp.mailutils.dev:2525`, over TLS, with your API key as the
+   password).
 
    ```sh
    cd demo-app && npm install && npm start    # http://localhost:3000
@@ -55,6 +57,8 @@ You need Node.js 20 or later, and Python 3.10 or later for Selenium.
      && pip install -r requirements.txt && pytest
    ```
 
+   On Windows, activate the venv with `.venv\Scripts\activate` instead.
+
 ## Use them with your own app
 
 - Set `APP_URL` to your app (default `http://localhost:3000`).
@@ -66,14 +70,20 @@ You need Node.js 20 or later, and Python 3.10 or later for Selenium.
 - For a magic link instead of a code, open `email.primary_link` in the browser
   instead of typing `email.otp`.
 
-Each test makes a new `+tag`. The free plan allows 5 tags a month, so for
-regular runs, reuse a few fixed tags with a `since` filter, or use Pro or higher.
+The tests use one fixed address per test, `signup+e2e@…`, and the `since`
+filter to pick this run's email. Plans limit how many different `+tags` can
+receive mail each month (Free 5, Pro 20, Growth 50, Team unlimited), so a new
+random tag on every run would use them up quickly. If tests run in parallel,
+give each worker its own fixed tag, such as `signup+e2e-1`. `since` comes from
+the machine running the test, so keep its clock in sync (2 s of difference is
+allowed).
 
 | Variable | Default |
 | --- | --- |
 | `MAILUTILS_API_KEY` | required |
 | `MAILUTILS_API_URL` | `https://api.mailutils.dev` |
 | `APP_URL` | `http://localhost:3000` |
+| `PORT`, `HOST` | `3000`, `127.0.0.1` (demo app only; `HOST=0.0.0.0` in Docker) |
 | `SMTP_HOST`, `SMTP_PORT` | `smtp.mailutils.dev`, `2525` (demo app only) |
 
 Full API documentation: https://mailutils.dev/docs?utm_source=github&utm_medium=referral&utm_campaign=examples

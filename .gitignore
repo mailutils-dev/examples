@@ -5,5 +5,5 @@ __pycache__/
 .pytest_cache/
 test-results/
 playwright-report/
-cypress/screenshots/
-cypress/videos/
+**/cypress/screenshots/
+**/cypress/videos/
