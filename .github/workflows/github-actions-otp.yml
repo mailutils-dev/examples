@@ -1,0 +1,81 @@
+name: OTP end-to-end test
+
+# Copy this file to .github/workflows/ at the ROOT of the repository: GitHub
+# ignores workflows anywhere else. In your own repo, change or delete the
+# `paths:` filters below, the `working-directory` lines and the demo-app step.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'github-actions-otp/**'
+      - 'demo-app/**'
+      - '.github/workflows/github-actions-otp.yml'
+  pull_request:
+    paths:
+      - 'github-actions-otp/**'
+      - 'demo-app/**'
+      - '.github/workflows/github-actions-otp.yml'
+  workflow_dispatch:
+
+# Every run uses the same test address, so run one at a time. A second run waits
+# its turn. GitHub keeps one waiting run per group and cancels older waiting
+# ones, so on a busy repo not every commit is tested.
+concurrency:
+  group: mailutils-otp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  otp:
+    # Pull requests from forks get no secrets from GitHub, so skip them
+    # instead of showing a red X.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to commit SHAs (the tags are checkout v7.0.1 and setup-node v7.2.0).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      # Fail in one clear line if the key or the domain is missing. The key is
+      # only given to this step and to the test step, not to the installs.
+      - name: Check secrets
+        env:
+          MAILUTILS_API_KEY: ${{ secrets.MAILUTILS_API_KEY }}
+          MAILUTILS_PROJECT_DOMAIN: ${{ vars.MAILUTILS_PROJECT_DOMAIN }}
+        run: |
+          for name in MAILUTILS_API_KEY MAILUTILS_PROJECT_DOMAIN; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Missing secret or variable::$name is empty. Add it under Settings > Secrets and variables > Actions."
+              exit 1
+            fi
+          done
+
+      - name: Install the demo app
+        run: npm install
+        working-directory: demo-app
+
+      - name: Install the tests and Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: github-actions-otp
+
+      # Playwright starts the demo app itself (see webServer in the config).
+      - name: Run the OTP test
+        env:
+          MAILUTILS_API_KEY: ${{ secrets.MAILUTILS_API_KEY }}
+          MAILUTILS_PROJECT_DOMAIN: ${{ vars.MAILUTILS_PROJECT_DOMAIN }}
+        run: npx playwright test
+        working-directory: github-actions-otp
+        timeout-minutes: 5
+
+      # No artifact upload on purpose: on a network error Playwright writes the
+      # request headers, API key included, into test-results/.

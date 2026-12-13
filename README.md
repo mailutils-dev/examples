@@ -12,6 +12,14 @@ code and finishes the sign-up.
 | [selenium-python](selenium-python) | Selenium with pytest | Python |
 | [demo-app](demo-app) | A tiny app with a sign-up form, for the tests to run against | Node.js |
 
+Tutorials, each with its own folder:
+
+| Folder | What it tests | Tutorial |
+| --- | --- | --- |
+| [playwright-password-reset](playwright-password-reset) | Password reset email in Playwright: read the link, set a new password, sign in (has its own small app) | [Test a password reset email in Playwright](https://mailutils.dev/blog/playwright-test-password-reset-email?utm_source=github&utm_medium=referral&utm_campaign=tutorial-playwright-reset) |
+| [cypress](cypress) | Sign-up email verification in Cypress: read the code, type it in | [Test sign-up email verification in Cypress](https://mailutils.dev/blog/cypress-email-verification-test?utm_source=github&utm_medium=referral&utm_campaign=tutorial-cypress-signup) |
+| [github-actions-otp](github-actions-otp) | Reading an OTP from email in CI, with the [GitHub Actions workflow](.github/workflows/github-actions-otp.yml) | [Read an OTP from email in GitHub Actions](https://mailutils.dev/blog/github-actions-email-otp-test?utm_source=github&utm_medium=referral&utm_campaign=tutorial-ci-otp) |
+
 Each test does the same four steps, with plain HTTP and no SDK:
 
 1. `GET /v1/project` for your project's email domain, then use the address

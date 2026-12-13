@@ -1,6 +1,9 @@
 {
   "name": "mailutils-cypress-example",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "cypress run"
   },

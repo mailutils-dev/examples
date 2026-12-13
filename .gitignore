@@ -7,3 +7,5 @@ test-results/
 playwright-report/
 **/cypress/screenshots/
 **/cypress/videos/
+# The CI example installs with npm ci, so its lockfile is committed.
+!github-actions-otp/package-lock.json

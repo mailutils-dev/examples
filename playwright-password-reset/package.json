@@ -1,0 +1,11 @@
+{
+  "name": "mailutils-playwright-password-reset",
+  "private": true,
+  "scripts": {
+    "app": "node app/server.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0"
+  }
+}
