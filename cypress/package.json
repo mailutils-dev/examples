@@ -8,6 +8,7 @@
     "test": "cypress run"
   },
   "devDependencies": {
-    "cypress": "^16.5.0"
+    "cypress": "^16.5.0",
+    "mailutils": "file:../packages/mailutils"
   }
 }

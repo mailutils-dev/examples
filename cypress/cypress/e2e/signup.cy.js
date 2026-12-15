@@ -1,29 +1,19 @@
 describe('sign up with email verification', () => {
-  // One fixed address for every run. `since` picks out this run's email, so an
-  // email left from an earlier run is never mistaken for it.
-  let to
-
-  before(() => {
-    cy.mailDomain().then((domain) => {
-      to = `signup+e2e@${domain}`
-    })
-  })
-
-  // Fills in the form and clicks "Send code". Yields the time just before the click.
+  // Fills in the form with a fixed test address and clicks "Send code".
+  // Yields the inbox; it only counts email that arrives after this point, so
+  // an email left from an earlier run is never mistaken for this one.
   function requestCode() {
-    let since
-    cy.visit('/')
-    cy.get('#email').type(to)
-    cy.then(() => {
-      since = Date.now() - 2000 // allows 2 s of clock difference with the server
+    return cy.mailInbox('signup+e2e').then((inbox) => {
+      cy.visit('/')
+      cy.get('#email').type(inbox.address)
+      cy.get('#send-code').click()
+      return cy.wrap(inbox, { log: false })
     })
-    cy.get('#send-code').click()
-    return cy.then(() => since)
   }
 
   it('signs up with the emailed code', () => {
-    requestCode().then((since) => {
-      cy.waitForEmail(to, since).then((email) => {
+    requestCode().then((inbox) => {
+      cy.waitForEmail(inbox).then((email) => {
         expect(email.subject).to.eq('Your sign-up code')
         expect(email.otp, 'a 6-digit code was found in the email').to.match(/^\d{6}$/)
         cy.get('#code').type(email.otp)

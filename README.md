@@ -11,6 +11,7 @@ code and finishes the sign-up.
 | [cypress](cypress) | Cypress 16 | JavaScript |
 | [selenium-python](selenium-python) | Selenium with pytest | Python |
 | [demo-app](demo-app) | A tiny app with a sign-up form, for the tests to run against | Node.js |
+| [packages/mailutils](packages/mailutils) | The `mailutils` npm package: a Playwright fixture and Cypress commands the examples use | JavaScript |
 
 Tutorials, each with its own folder:
 
@@ -20,7 +21,11 @@ Tutorials, each with its own folder:
 | [cypress](cypress) | Sign-up email verification in Cypress: read the code, type it in | [Test sign-up email verification in Cypress](https://mailutils.dev/blog/cypress-email-verification-test?utm_source=github&utm_medium=referral&utm_campaign=tutorial-cypress-signup) |
 | [github-actions-otp](github-actions-otp) | Reading an OTP from email in CI, with the [GitHub Actions workflow](.github/workflows/github-actions-otp.yml) | [Read an OTP from email in GitHub Actions](https://mailutils.dev/blog/github-actions-email-otp-test?utm_source=github&utm_medium=referral&utm_campaign=tutorial-ci-otp) |
 
-Each test does the same four steps, with plain HTTP and no SDK:
+The JavaScript examples use the [`mailutils`](packages/mailutils) package
+(a Playwright fixture and Cypress commands). The Selenium example calls the API
+with plain HTTP. The examples install the package from this repo
+(`file:../packages/mailutils`), so they always test the current code. Either
+way, each test does the same four steps:
 
 1. `GET /v1/project` for your project's email domain, then use the address
    `signup+e2e@<project>.mailutils.dev`, and note the time as `since`.

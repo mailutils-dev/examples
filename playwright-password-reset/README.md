@@ -2,7 +2,8 @@
 
 A Playwright test that asks an app for a password reset, reads the reset link
 from the email with [mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=tutorial-playwright-reset),
-follows it, sets a new password and signs in. Plain HTTP, no SDK.
+follows it, sets a new password and signs in. It uses the Playwright fixture
+from the [`mailutils`](../packages/mailutils) package.
 
 The tutorial that walks through it:
 https://mailutils.dev/blog/playwright-test-password-reset-email?utm_source=github&utm_medium=referral&utm_campaign=tutorial-playwright-reset
@@ -10,7 +11,6 @@ https://mailutils.dev/blog/playwright-test-password-reset-email?utm_source=githu
 | Path | What it is |
 | --- | --- |
 | `app/` | A small demo app: sign up, sign in, "forgot password", reset link. Sends mail through the mailutils.dev SMTP sandbox. Demo only: passwords are plain text in memory. |
-| `tests/mail.ts` | `projectDomain()` and `waitForEmail()`: `GET /v1/project` and `GET /v1/messages/wait`. |
 | `tests/password-reset.spec.ts` | One test: the reset works, the old password stops working, and the link can't be used twice. |
 
 ## Run it

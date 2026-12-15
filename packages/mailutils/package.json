@@ -1,0 +1,28 @@
+{
+  "name": "mailutils",
+  "version": "0.1.0",
+  "description": "Wait for the emails your app sends in tests and read the one-time code or link. Playwright fixture and Cypress commands for mailutils.dev.",
+  "keywords": ["email-testing", "e2e", "playwright", "cypress", "otp", "magic-link", "test-inbox", "mailutils"],
+  "homepage": "https://mailutils.dev/?utm_source=npm&utm_medium=referral&utm_campaign=sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mailutils-dev/examples.git",
+    "directory": "packages/mailutils"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./playwright": { "types": "./src/playwright.d.ts", "default": "./src/playwright.js" },
+    "./cypress": { "types": "./src/cypress.d.ts", "default": "./src/cypress.js" }
+  },
+  "types": "./src/index.d.ts",
+  "files": ["src", "README.md", "LICENSE"],
+  "sideEffects": ["./src/cypress.js"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
