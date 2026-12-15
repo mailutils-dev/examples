@@ -9,11 +9,13 @@ on:
     paths:
       - 'github-actions-otp/**'
       - 'demo-app/**'
+      - 'packages/mailutils/**'
       - '.github/workflows/github-actions-otp.yml'
   pull_request:
     paths:
       - 'github-actions-otp/**'
       - 'demo-app/**'
+      - 'packages/mailutils/**'
       - '.github/workflows/github-actions-otp.yml'
   workflow_dispatch:
 

@@ -1,33 +1,24 @@
-import { test, expect } from '@playwright/test'
+import { test as base, expect } from '@playwright/test'
+import { mailFixtures, type MailFixtures } from 'mailutils/playwright'
 
-const api = process.env.MAILUTILS_API_URL ?? 'https://api.mailutils.dev'
-const headers = { Authorization: `Bearer ${process.env.MAILUTILS_API_KEY}` }
+// Adds a `mail` client to every test. It reads MAILUTILS_API_KEY.
+const test = base.extend<MailFixtures>(mailFixtures)
 
-test('sign up with the emailed code', async ({ page, request }) => {
-  const res = await request.get(`${api}/v1/project`, { headers })
-  expect(res.ok(), 'Check MAILUTILS_API_KEY').toBeTruthy()
-  const project = await res.json()
-
-  // One fixed address for this test. `since` makes sure we read this run's
-  // email, not one from an earlier run (it allows 2 s of clock difference).
-  const to = `signup+e2e@${project.domain}`
-  const since = Date.now() - 2000
+test('sign up with the emailed code', async ({ page, mail }) => {
+  // One fixed address for this test, on your project's domain. The inbox only
+  // waits for email that arrives after this line, so an email left from an
+  // earlier run is never mistaken for this one.
+  const inbox = await mail.inbox('signup+e2e')
 
   await page.goto('/')
-  await page.fill('#email', to)
+  await page.fill('#email', inbox.address)
   await page.click('#send-code')
 
-  // Waits for the email to arrive (up to 30 s) and returns it with the code extracted.
-  const wait = await request.get(`${api}/v1/messages/wait`, {
-    headers,
-    params: { to, since, timeout: 30 },
-    timeout: 40_000,
-  })
-  expect(wait.ok(), 'No email arrived').toBeTruthy()
-  const email = await wait.json()
+  // Waits for the email (up to 30 s) and returns the code the API found in it.
+  const email = await inbox.waitFor()
   expect(email.subject).toBe('Your sign-up code')
 
-  await page.fill('#code', email.otp)
+  await page.fill('#code', email.otp!)
   await page.click('#verify')
   await expect(page.locator('#result')).toContainText('is verified')
 })

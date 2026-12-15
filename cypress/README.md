@@ -2,14 +2,15 @@
 
 A Cypress test that signs up with a test address, waits for the verification
 email with [mailutils.dev](https://mailutils.dev/?utm_source=github&utm_medium=referral&utm_campaign=tutorial-cypress-signup),
-types the code from it and checks the sign-up worked. Plain `cy.request`, no SDK.
+types the code from it and checks the sign-up worked. It uses the Cypress
+commands from the [`mailutils`](../packages/mailutils) package.
 
 The tutorial that walks through it:
 https://mailutils.dev/blog/cypress-email-verification-test?utm_source=github&utm_medium=referral&utm_campaign=tutorial-cypress-signup
 
 | Path | What it is |
 | --- | --- |
-| `cypress/support/e2e.js` | Two custom commands: `cy.mailDomain()` and `cy.waitForEmail(to, since)`. |
+| `cypress/support/e2e.js` | `import 'mailutils/cypress'`, which adds `cy.mailInbox()`, `cy.waitForEmail()`, `cy.waitForOtp()` and `cy.waitForLink()`. |
 | `cypress/e2e/signup.cy.js` | The tests: sign up with the emailed code, and reject a wrong code. |
 | `cypress.config.js` | Base URL, and the API key read with `cy.env()`. |
 
